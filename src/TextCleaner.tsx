@@ -52,14 +52,29 @@ export default function TextCleaner() {
     setLoadingText("Reading file...");
     setMessage("");
     try {
-      if (file.name.toLowerCase().endsWith(".docx")) {
+      if (file.size === 0) {
+        setMessage("This file is empty (0 bytes). Please choose a file with text in it.");
+        return;
+      }
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith(".doc")) {
+        setMessage("Legacy .doc files aren't supported. Save it as .docx or .txt and try again.");
+        return;
+      }
+      if (lower.endsWith(".docx")) {
         const arrayBuffer = await file.arrayBuffer();
         load((await mammoth.extractRawText({ arrayBuffer })).value, file.name);
-      } else {
+      } else if (/\.(txt|md|csv|log|srt|vtt)$/.test(lower)) {
         load(await file.text(), file.name);
+      } else {
+        setMessage(
+          "Unsupported file type. Please upload a .txt, .md, .docx, .csv, .log, .srt, or .vtt file."
+        );
       }
     } catch {
-      setMessage("That file couldn't be read. Try a .txt, .md, or .docx file.");
+      setMessage(
+        "Couldn't read that file — it may be corrupted or password-protected. Try a valid .txt, .md, or .docx file."
+      );
     } finally {
       setLoadingText(null);
     }
@@ -98,9 +113,13 @@ export default function TextCleaner() {
   }
 
   async function copyResult() {
-    await navigator.clipboard.writeText(result);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(result);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setMessage("Couldn't copy automatically — please select the text and copy it manually.");
+    }
   }
 
   function download() {
@@ -168,7 +187,7 @@ export default function TextCleaner() {
           <div>
             <h2 className="text-base font-semibold text-slate-900">Add your text</h2>
             <p className="text-xs text-slate-500">
-              Paste text below or upload a .txt, .md, or .docx file.
+              Paste text below or upload a .txt, .md, .docx, .csv, .log, .srt, or .vtt file.
             </p>
           </div>
 
@@ -196,7 +215,12 @@ export default function TextCleaner() {
           <div className="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:items-center sm:justify-between">
             <label className={secondaryBtn}>
               Upload file
-              <input type="file" accept=".txt,.md,.docx" onChange={upload} className="sr-only" />
+              <input
+                type="file"
+                accept=".txt,.md,.docx,.csv,.log,.srt,.vtt"
+                onChange={upload}
+                className="sr-only"
+              />
             </label>
 
             <button type="button" className={primaryBtn} disabled={!text.trim()} onClick={runScan}>

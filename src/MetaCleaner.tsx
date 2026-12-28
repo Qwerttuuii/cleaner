@@ -8,6 +8,8 @@ type ResultState = {
   warnings: string[];
 };
 
+const SUPPORTED_EXTS = [".docx", ".xlsx", ".pptx", ".pdf", ".png", ".jpg", ".jpeg", ".webp"];
+
 export default function MetaCleaner() {
   const [loading, setLoading] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -34,7 +36,10 @@ export default function MetaCleaner() {
       setResult({
         kind: "error",
         fileName: file.name,
-        message: error instanceof Error ? error.message : "That file couldn't be read.",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong while reading this file. Please try another file.",
         warnings: [],
       });
     } finally {
@@ -67,7 +72,7 @@ export default function MetaCleaner() {
       <div>
         <h2 className="text-base font-semibold text-slate-900">Remove personal details</h2>
         <p className="mt-0.5 text-xs text-slate-500">
-          Strip hidden author, camera, and creation metadata from Word, PDF, or PNG files.
+          Strip hidden author, camera, location, and creation metadata from Office, PDF, PNG, JPEG, or WebP files.
         </p>
       </div>
 
@@ -89,7 +94,7 @@ export default function MetaCleaner() {
         </span>
         <span className="text-xs text-slate-500">or drag and drop it here</span>
         <div className="mt-1 flex flex-wrap justify-center gap-1.5">
-          {[".docx", ".pdf", ".png"].map((ext) => (
+          {SUPPORTED_EXTS.map((ext) => (
             <span
               key={ext}
               className="rounded-md bg-slate-200/70 px-2 py-0.5 text-[11px] font-medium text-slate-700"
@@ -98,20 +103,27 @@ export default function MetaCleaner() {
             </span>
           ))}
         </div>
-        <input type="file" accept=".docx,.pdf,.png" onChange={handleChange} className="sr-only" />
+        <input
+          type="file"
+          accept={SUPPORTED_EXTS.join(",")}
+          onChange={handleChange}
+          className="sr-only"
+        />
       </label>
 
       {result && (
         <div
+          role={result.kind === "error" ? "alert" : "status"}
           className={`space-y-2 rounded-xl border p-3.5 text-sm ${
             result.kind === "success"
               ? "border-teal-200 bg-teal-50/70 text-teal-950"
-              : "border-red-200 bg-red-50 text-red-800"
+              : "border-red-200 bg-red-50 text-red-900"
           }`}
         >
-          <p className="font-medium">
-            {result.fileName}: {result.message}
+          <p className="font-semibold">
+            {result.kind === "error" ? `Couldn't clean ${result.fileName}` : result.fileName}
           </p>
+          <p className="text-xs leading-relaxed sm:text-sm">{result.message}</p>
           {result.warnings.length > 0 && (
             <ul className="list-disc space-y-1 pl-5 text-xs text-amber-900">
               {result.warnings.map((w) => (
