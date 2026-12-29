@@ -3,7 +3,7 @@ import TextCleaner from "./TextCleaner";
 import MetaCleaner from "./MetaCleaner";
 import MediaDownloader from "./MediaDownloader";
 
-const TABS = ["Clean text", "Personal details", "Media"] as const;
+const TABS = ["Clean text", "Clean image", "Clean media"] as const;
 
 export default function App() {
   const [booting, setBooting] = useState(true);
