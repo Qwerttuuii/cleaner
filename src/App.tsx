@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import TextCleaner from "./TextCleaner";
 import MetaCleaner from "./MetaCleaner";
+import MediaDownloader from "./MediaDownloader";
 
-const TABS = ["Clean text", "Personal details"] as const;
+const TABS = ["Clean text", "Personal details", "Media"] as const;
 
 export default function App() {
   const [booting, setBooting] = useState(true);
@@ -61,12 +62,15 @@ export default function App() {
       </header>
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-5 sm:py-8">
-        {/* Both stay mounted so switching tabs keeps your text */}
+        {/* All stay mounted so switching tabs keeps your work */}
         <div hidden={tab !== 0} className="flex-1">
           <TextCleaner />
         </div>
         <div hidden={tab !== 1} className="flex-1">
           <MetaCleaner />
+        </div>
+        <div hidden={tab !== 2} className="flex-1">
+          <MediaDownloader />
         </div>
       </main>
     </div>
