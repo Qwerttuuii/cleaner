@@ -8,6 +8,7 @@ const TABS = ["Clean text", "Personal details", "Media"] as const;
 export default function App() {
   const [booting, setBooting] = useState(true);
   const [tab, setTab] = useState<number>(0);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setBooting(false), 450);
@@ -31,24 +32,57 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="relative mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3">
           <img
             src="/cleanerlogo.svg"
             alt="T-cleaner"
             className="-my-6 h-24 w-auto shrink-0 object-contain sm:-my-7 sm:h-28"
           />
 
+          <button
+            type="button"
+            aria-label={menuOpen ? "Close tools menu" : "Open tools menu"}
+            aria-expanded={menuOpen}
+            aria-controls="tools-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs transition hover:bg-slate-50 sm:hidden"
+          >
+            <span aria-hidden="true" className="flex w-5 flex-col gap-1">
+              <span
+                className={`h-0.5 w-full rounded-full bg-current transition ${
+                  menuOpen ? "translate-y-[6px] rotate-45" : ""
+                }`}
+              />
+              <span
+                className={`h-0.5 w-full rounded-full bg-current transition ${
+                  menuOpen ? "opacity-0" : ""
+                }`}
+              />
+              <span
+                className={`h-0.5 w-full rounded-full bg-current transition ${
+                  menuOpen ? "-translate-y-[6px] -rotate-45" : ""
+                }`}
+              />
+            </span>
+          </button>
+
           <nav
+            id="tools-menu"
             aria-label="Tools"
-            className="flex w-full rounded-xl bg-slate-100 p-1 sm:w-auto"
+            className={`absolute top-full right-4 left-4 mt-2 flex-col rounded-xl border border-slate-200 bg-slate-100 p-1 shadow-lg sm:static sm:mt-0 sm:flex sm:w-auto sm:flex-row sm:border-0 sm:shadow-none ${
+              menuOpen ? "flex" : "hidden"
+            }`}
           >
             {TABS.map((label, i) => (
               <button
                 key={label}
                 type="button"
-                onClick={() => setTab(i)}
+                onClick={() => {
+                  setTab(i);
+                  setMenuOpen(false);
+                }}
                 aria-current={tab === i ? "page" : undefined}
-                className={`min-h-[38px] flex-1 cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:flex-none ${
+                className={`min-h-[44px] cursor-pointer rounded-lg px-3 py-1.5 text-left text-xs font-semibold transition sm:min-h-[38px] sm:flex-none sm:text-center ${
                   tab === i
                     ? "bg-white text-teal-800 shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
