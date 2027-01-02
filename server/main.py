@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlparse
 import urllib.request
 
@@ -42,6 +43,7 @@ PINTEREST_HOST_RE = re.compile(r"^(?:[a-z0-9-]+\.)?pinterest\.[a-z.]+$")
 class MediaRequest(BaseModel):
     url: str
     strip_metadata: bool = True
+    quality: Literal["original", "1080", "720", "360"] = "original"
 
 
 def is_pinterest_host(host: str) -> bool:
@@ -180,16 +182,30 @@ def media_download(req: MediaRequest, background_tasks: BackgroundTasks):
 
     has_ffmpeg = shutil.which("ffmpeg") is not None
     out_tmpl = os.path.join(tmpdir, "download.%(ext)s")
+    if req.quality == "original":
+        format_selector = (
+            "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best"
+            if has_ffmpeg
+            else "best[ext=mp4]/best"
+        )
+    elif has_ffmpeg:
+        format_selector = (
+            f"bestvideo[ext=mp4][height<={req.quality}]+"
+            f"bestaudio[ext=m4a]/best[ext=mp4][height<={req.quality}]/"
+            f"best[height<={req.quality}]"
+        )
+    else:
+        format_selector = (
+            f"best[ext=mp4][height<={req.quality}]/"
+            f"best[height<={req.quality}]"
+        )
+
     opts = {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
         "outtmpl": out_tmpl,
-        "format": (
-            "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best"
-            if has_ffmpeg
-            else "best[ext=mp4]/best"
-        ),
+        "format": format_selector,
         **({"merge_output_format": "mp4"} if has_ffmpeg else {}),
     }
 

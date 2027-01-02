@@ -9,6 +9,8 @@ type MediaInfo = {
   ext: string;
 };
 
+type VideoQuality = "original" | "1080" | "720" | "360";
+
 const primaryBtn =
   "inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-teal-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto";
 const secondaryBtn =
@@ -60,6 +62,7 @@ function getDownloadFilename(header: string | null, fallbackExt: string) {
 export default function MediaDownloader() {
   const [url, setUrl] = useState("");
   const [stripMetadata, setStripMetadata] = useState(true);
+  const [quality, setQuality] = useState<VideoQuality>("original");
   const [loadingText, setLoadingText] = useState<string | null>(null);
   const [info, setInfo] = useState<MediaInfo | null>(null);
   const [status, setStatus] = useState<{ kind: "success" | "error"; message: string } | null>(null);
@@ -128,7 +131,7 @@ export default function MediaDownloader() {
       const res = await fetch("/api/media/download", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, strip_metadata: stripMetadata }),
+        body: JSON.stringify({ url, strip_metadata: stripMetadata, quality }),
       });
       if (!res.ok) {
         setStatus({ kind: "error", message: await parseError(res) });
@@ -204,6 +207,21 @@ export default function MediaDownloader() {
             </button>
           )}
         </div>
+
+        <label className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-slate-300 bg-slate-50/40 px-3.5 py-2 text-xs text-slate-700">
+          <span className="font-medium">Video quality</span>
+          <select
+            aria-label="Video quality"
+            value={quality}
+            onChange={(e) => setQuality(e.target.value as VideoQuality)}
+            className="min-h-[36px] cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+          >
+            <option value="original">Original size</option>
+            <option value="1080">1080p</option>
+            <option value="720">720p</option>
+            <option value="360">360p</option>
+          </select>
+        </label>
 
         <label className="flex min-h-[36px] cursor-pointer items-center gap-2.5 text-xs text-slate-700">
           <input
